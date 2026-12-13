@@ -3,7 +3,7 @@ set -euo pipefail
 cd /opt/scene-studio
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -qq
-sudo apt-get install -y -qq python3-venv ffmpeg libgl1 libglib2.0-0
+sudo apt-get install -y -qq python3-venv ffmpeg fonts-noto-cjk libgl1 libglib2.0-0
 if [ ! -x "$HOME/.local/bin/uv" ]; then curl -LsSf https://astral.sh/uv/install.sh | sh; fi
 export PATH="$HOME/.local/bin:$PATH"
 uv python install 3.11

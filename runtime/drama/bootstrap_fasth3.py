@@ -4,6 +4,8 @@ import concurrent.futures, hashlib, json, os, pathlib, shutil, subprocess, sys, 
 ROOT = pathlib.Path('/opt/scene-studio')
 (ROOT / 'vendors').mkdir(parents=True, exist_ok=True)
 (ROOT / 'data').mkdir(parents=True, exist_ok=True)
+data=pathlib.Path(os.environ.get('SCENE_DATA',ROOT/'.runtime/drama-data'))
+(data/'fasth3-tested.json').unlink(missing_ok=True)
 spec = json.loads(pathlib.Path(__file__).with_name('fasth3.json').read_text())
 vendor = ROOT / 'vendors' / ('ComfyUI-' + spec['runtimeRevision'])
 if not vendor.is_dir():
@@ -20,9 +22,11 @@ site = next((env / 'lib').glob('python*/site-packages'))
 base_site = next((ROOT / '.venv/lib').glob('python*/site-packages'))
 (site / 'scene_cuda.pth').write_text(str(base_site) + '\n')
 # Local packages take precedence over the read-only serving environment.
+cuda_wheel=os.environ.get('SCENE_FASTH3_CUDA','cu128')
+if cuda_wheel not in ('cu128','cu130'):raise ValueError('SCENE_FASTH3_CUDA must be cu128 or cu130')
 subprocess.run([uv, 'pip', 'install', '--python', str(env / 'bin/python'),
-    '--index', 'https://download.pytorch.org/whl/cu130',
-    'torch==2.10.0+cu130', 'torchvision==0.25.0+cu130'], check=True)
+    '--index', 'https://download.pytorch.org/whl/'+cuda_wheel,
+    'torch==2.10.0+'+cuda_wheel, 'torchvision==0.25.0+'+cuda_wheel], check=True)
 subprocess.run([uv, 'pip', 'install', '--python', str(env / 'bin/python'), '--no-deps',
     'comfy-kitchen==0.2.39', 'comfy-aimdo==0.5.6', 'torchsde==0.2.6', 'trampoline==0.1.2',
     'spandrel==0.4.2', 'simpleeval==1.0.3', 'blake3==1.0.8', 'av==17.0.0'], check=True)

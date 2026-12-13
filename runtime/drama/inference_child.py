@@ -13,6 +13,8 @@ def progress(value, message):
     temporary.replace(folder / 'progress.json')
 
 try:
+    from .gpu_lease import acquire
+    _gpu_lease = acquire()
     engine = LocalInference()
     images = [Image.open(folder / f'input-{i}.png').convert('RGB') for i in range(request['inputCount'])]
     if task == 'plan':

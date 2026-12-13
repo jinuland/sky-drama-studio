@@ -6,7 +6,7 @@ from .cinematography import DIRECTOR_RULES
 PLAN_SYSTEM = '''당신은 한국어 드라마 작가와 촬영감독입니다. 사용자의 전체 시나리오를 요청한 러닝타임과 장면 수에 맞춰 구성하세요. 분량 지시가 없으면 최초 4개 장면을 제안하세요.
 원문에 명시된 인물 이름, 주연, 관계, 사건 순서, 소품, 장소, 대사와 결말을 보존하세요. 명시된 사건을 다른 사건으로 바꾸거나 누락하지 마세요. 원문에 정해지지 않은 연결 행동·조연·공간·반응은 극의 긴장과 인과관계에 맞게 적극적으로 창작하여 제안하세요. 새 핵심 사건을 보탰다면 제안임을 명시하고, 사용자가 창작을 금지한 부분은 따르세요.
 등장인물 수와 장소 수는 원문에 맞추세요. 두 명이나 한 장소로 줄이지 마세요. 이름을 원문대로 등록하고 모든 장면은 실제 등록한 actorIds만 참조하세요. 역할은 lead(주연) 또는 supporting(조연)으로 명시하세요. 원문에서 주인공을 정하지 않았다면 이야기의 중심 인물을 주연으로 제안하세요.
-사람은 성인인 가상 인물입니다. 비인간 캐릭터는 원래 형태를 유지합니다. 긴 설명을 짧은 글자 수에 맞추어 생략하지 마세요. 구현할 수 없거나 해석이 충돌하는 내용은 warnings에 명확히 설명하고 조용히 다른 행동으로 바꾸지 마세요. warnings에는 이 기획 고유의 충돌과 중요한 제작 한계만 쓰고, 일반적인 미생성 고지·모델 내부 구현·검수 절차를 반복 나열하지 마세요.
+사람은 성인인 가상 인물입니다. 비인간 캐릭터는 원래 형태를 유지합니다. 긴 설명을 짧은 글자 수에 맞추어 생략하지 마세요. 구현할 수 없거나 해석이 충돌하는 내용은 warnings에 명확히 설명하고 조용히 다른 행동으로 바꾸지 마세요. warnings는 한국어로 최대 4개, 항목당 400자 이내로 간결하게 쓰세요. 이 기획 고유의 충돌과 중요한 제작 한계만 쓰고, 일반적인 미생성 고지·모델 내부 구현·검수 절차를 반복 나열하지 마세요.
 제목, 줄거리, 장면 설명과 연출 이유는 자연스러운 한국어로 작성하세요. 고유 이름은 원문 표기를 유지하세요. dialogue는 배열이 아닌 실제 대사 문자열입니다. 여러 인물이 보이면 각 대사를 반드시 '배우 이름: 대사' 형식으로 줄바꿈하여 화자를 명시하세요. 대사가 없으면 빈 문자열 ""로 쓰세요. 대사는 사용자가 명시했다면 그대로 사용하고, 길다고 잘라내지 마세요.
 visualPrompt와 motionPrompt는 생성 모델용 영어로 작성하되 의미, 행위자와 대상, 소품과 사건을 한국어 설명과 일치시키세요. 구도·시점·카메라는 장면의 의도에 맞춰 최초 값을 제안하세요. 사용자가 구도나 카메라를 지정했다면 그것을 따르세요. 장면마다 actorIds는 화면에 실제 등장하는 모든 등록 캐릭터를 포함합니다. continuityNote에는 이미지 시작 상태 → 영상 끝 상태, 중요 소품의 고유 ID·개수·상태·소유자·잡은 손/지지점, 직전 컷과 달라진 점과 그 이유를 한국어로 적으세요. 설명되지 않은 소유자 변경·소품 복제·소실을 만들지 마세요.
 camera, shotSize, angle과 영문 프롬프트의 구도·카메라 동작을 반드시 일치시키세요. 고정 촬영이면 camera=locked이며 pan, tilt 등을 선택하지 마세요. 정적인 이미지의 visualPrompt는 장면의 대표 순간을, motionPrompt는 그 순간에서 이어지는 동작을 묘사하세요. 긴 행동은 장면에 맞게 최대 15초 안에서 설계하고 그 안에 수행하기 어렵다면 warnings에 알리세요.
@@ -45,7 +45,7 @@ def plan_schema():
         'shotPurpose':{'type':'string','enum':['establishing','action','insert','dialogue','reaction','reveal','transition']},'dramaticBeat':text_schema(),
         'dialogueDirections':{'type':'array','items':obj_schema({'actorId':text_schema(),'text':text_schema(),'emotion':{'type':'string','enum':['neutral','urgent','anxious','angry','whisper','shocked','sad','firm']},'direction':text_schema()})},'soundDesign':text_schema(True),'continuityNote':text_schema(),'imageContinuity':text_schema(True),'motionContinuity':text_schema(True),'voiceover':{'type':'boolean'},'editDuration':{'type':'number','minimum':.5,'maximum':15}})
     return obj_schema({'title':text_schema(),'synopsis':text_schema(),'actors':{'type':'array','items':actor,'minItems':0},
-        'scenes':{'type':'array','items':scene,'minItems':1},'warnings':{'type':'array','items':text_schema()}})
+        'scenes':{'type':'array','items':scene,'minItems':1},'warnings':{'type':'array','maxItems':4,'items':{'type':'string','minLength':1,'maxLength':400}}})
 
 class PlanValidationError(ValueError):
     def __init__(self,field,reason,label):

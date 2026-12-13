@@ -3,6 +3,7 @@
 import argparse, datetime as dt, getpass, json, pathlib, re, secrets, shlex, subprocess, tarfile, tempfile, time
 import boto3
 from botocore.exceptions import ClientError
+from botocore.config import Config
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 
 def wait_ssm(ssm,instance,commands,timeout=900):
@@ -30,7 +31,7 @@ def main():
     session=boto3.Session(profile_name=a.profile,region_name=a.region)
     identity=session.client('sts').get_caller_identity()
     if identity['Account']!=a.account_id:raise RuntimeError('AWS account mismatch; no mutation performed')
-    cf=session.client('cloudformation');ec2=session.client('ec2');ssm=session.client('ssm');s3=session.client('s3')
+    cf=session.client('cloudformation');ec2=session.client('ec2');ssm=session.client('ssm');s3=session.client('s3',config=Config(signature_version='s3v4',s3={'addressing_style':'virtual'}))
     state=ROOT/'.runtime'/f'{a.account_id}-{a.region}-{a.stack}.json';state.parent.mkdir(exist_ok=True)
     def stop_at():return (dt.datetime.now(dt.timezone.utc)+dt.timedelta(hours=a.hours)).strftime('at(%Y-%m-%dT%H:%M:%S)')
     if a.action=='create':
@@ -93,7 +94,7 @@ def main():
         key='backups/studio-'+dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'.tar.gz'
         code="import boto3;boto3.client('s3').upload_file('/tmp/scene-backup.tar.gz',"+repr(bucket)+','+repr(key)+")"
         idle_check="import sqlite3;d=sqlite3.connect('/opt/scene-studio/.runtime/drama-data/studio.sqlite3');assert not d.execute(\"SELECT count(*) FROM jobs WHERE state IN ('queued','running')\").fetchone()[0],'Wait for jobs before backup'"
-        wait_ssm(ssm,instance,['cd /opt/scene-studio','.venv/bin/python -c '+shlex.quote(idle_check),'systemctl stop scene-studio',"trap 'rm -f /tmp/scene-backup.tar.gz; systemctl start scene-studio' EXIT",'cd /opt/scene-studio','tar -czf /tmp/scene-backup.tar.gz .runtime/drama-data', '.venv/bin/python -c '+shlex.quote(code),'rm -f /tmp/scene-backup.tar.gz'])
+        wait_ssm(ssm,instance,['cd /opt/scene-studio','.venv/bin/python -B -c '+shlex.quote(idle_check),'systemctl stop scene-studio',"trap 'rm -f /tmp/scene-backup.tar.gz; systemctl start scene-studio' EXIT",'cd /opt/scene-studio','tar -czf /tmp/scene-backup.tar.gz .runtime/drama-data', '.venv/bin/python -B -c '+shlex.quote(code),'rm -f /tmp/scene-backup.tar.gz'])
         dest=ROOT/'.runtime'/pathlib.Path(key).name;s3.download_file(bucket,key,str(dest));dest.chmod(0o600);print('Backup downloaded to '+str(dest))
     elif a.action=='destroy':
         if not a.purge_data or a.confirm_stack!=a.stack:p.error('Irreversible: requires --purge-data --confirm-stack EXACT_STACK_NAME; take backup first')

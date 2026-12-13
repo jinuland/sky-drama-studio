@@ -148,7 +148,22 @@ class LocalInference:
         record_output(answer,model_kind)
         plan = first_json(answer)
         if not isinstance(plan.get('actors'),list) or not plan.get('scenes'): raise ValueError('등장인물과 장면 구성을 완성하지 못했습니다. 입력을 줄이거나 다시 확장해 주세요.')
-        validate_plan_language(plan)
+        from .planner_repair import validate_or_repair
+        def repair_field(field, original):
+            progress(.92, '기획의 한국어 표기를 한 번 다시 확인합니다.')
+            repair_system='AI 기획 결과에서 지정된 한 필드만 자연스러운 한국어로 교정합니다. 의미·사건·인물과 사용자의 고유명사 표기는 유지하세요. 다른 필드와 이야기를 다시 쓰거나 요약하지 마세요. JSON {"value":"교정한 한국어"} 하나만 출력하세요.'
+            repair_input=json.dumps({'field':field,'original':original,'userScenario':scenario},ensure_ascii=False)
+            text=self.tokenizer.apply_chat_template([{'role':'system','content':repair_system},{'role':'user','content':repair_input}],tokenize=False,add_generation_prompt=True,enable_thinking=False)
+            tokens=self.tokenizer(text,return_tensors='pt').to('cuda')
+            self.check_text_capacity(pipe,tokens,1024)
+            repair_schema={'type':'object','properties':{'value':{'type':'string','minLength':1}},'required':['value'],'additionalProperties':False}
+            repair_grammar=xgr.GrammarCompiler(info).compile_json_schema(json.dumps(repair_schema))
+            with torch.inference_mode():
+                generated=pipe.generate(**tokens,max_new_tokens=1024,do_sample=False,logits_processor=[LogitsProcessor(repair_grammar)])
+            repaired_text=self.tokenizer.decode(generated[0,tokens.input_ids.shape[-1]:],skip_special_tokens=True)
+            return first_json(repaired_text)['value']
+        plan,repairs=validate_or_repair(plan,repair_field)
+        if repairs:plan.setdefault('plannerAudit',{})['languageRepairs']=repairs
         for i, actor in enumerate(plan['actors']):
             actor.setdefault('role','lead' if i==0 else 'supporting')
             for key in ['name', 'description', 'visualPrompt']:
@@ -205,17 +220,10 @@ class LocalInference:
     def portrait(self, actor, progress):
         import torch
         pipe = self.load('portrait', progress)
-        if actor.get('hostImageMode')=='transform':
-            from runtime.shopping.host_images import reference_image,transform_prompt
-            reference=reference_image(actor)
-            return pipe(image=[reference],prompt=transform_prompt(actor),width=768,height=768,num_inference_steps=4,guidance_scale=1.0,generator=torch.Generator('cuda').manual_seed(actor['seed']),callback_on_step_end=self.callback(progress,4)).images[0]
         prompt = f'Professional casting photograph of one fictional adult actor. {actor["visualPrompt"]}. Character brief (takes priority): {actor.get("description", "")}. Frontal head and shoulders portrait, looking toward camera, entire face clearly visible, natural realistic face, neutral gray studio background, soft even light, detailed skin texture, cinematic photographic realism, no text, no collage, no other people.' if is_human(actor) else f'Character reference photograph of ONE nonhuman character. {actor["visualPrompt"]}. Character brief (takes priority): {actor.get("description", "")}. Entire character clearly visible, centered on a neutral gray studio background, soft even lighting, consistent distinctive shape, color and eyes, cinematic creature visual effects, no human, no human body, no clothing, no text, no collage, no duplicate character.'
         if actor.get('visualStyle')=='animation3d':
             subject='one fictional adult animated human' if is_human(actor) else 'one nonhuman animated slime creature, no human body'
             prompt=f'High-end stylized 3D animated feature film character reference of {subject}. {actor["visualPrompt"]}. Character brief takes priority: {actor.get("description", "")}. Appealing sculpted design, expressive eyes, smooth stylized surfaces, coherent anatomy, neutral gray studio background, soft cinematic light, clear entire character, no text, no collage, no photographic skin, no live action.'
-        if actor.get('hostImageMode')=='text':
-            from runtime.shopping.host_images import text_prompt
-            prompt=text_prompt(actor)
         return pipe(prompt=prompt, width=768, height=768, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator('cuda').manual_seed(actor['seed']), callback_on_step_end=self.callback(progress, 4)).images[0]
 
     def scene(self, scene, actors, references, seed, progress, model_kind='image'):

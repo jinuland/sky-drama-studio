@@ -14,7 +14,7 @@ class StoryContracts(unittest.TestCase):
         self.assertEqual('',normalize_generated_dialogue('[]'))
         self.assertEqual('약속을 지켰네.',normalize_generated_dialogue('["약속을 지켰네."]'))
         self.assertEqual('[긴 침묵]',normalize_generated_dialogue('[긴 침묵]'))
-    def test_cast_is_not_fixed_and_prose_has_no_schema_length_caps(self):
+    def test_cast_and_story_prose_remain_uncapped(self):
         schema=plan_schema()
         self.assertNotIn('maxItems',schema['properties']['actors'])
         self.assertNotIn('maxItems',schema['properties']['scenes'])
@@ -24,7 +24,9 @@ class StoryContracts(unittest.TestCase):
                 for v in value.values():walk(v)
             elif isinstance(value,list):
                 for v in value:walk(v)
-        walk(schema)
+        # Operational warning metadata is bounded; user story, dialogue and cast prose are not.
+        for name,value in schema['properties'].items():
+            if name!='warnings':walk(value)
         p={'title':'긴 이야기','synopsis':'연구실 이야기 '*1000,'actors':[{'id':i,'name':name,'description':'성인 연구원 설명 '*300}for i,name in [('e','은서'),('d','도윤'),('j','Jimin')]],'scenes':[{'title':'장면','description':'내용 설명 '*1000,'dialogue':'긴 대사 '*100,'actorIds':['e','d','j']}]}
         validate_plan_prose(p)
 

@@ -49,8 +49,8 @@ def design_voices(project, folder, progress, save):
         progress(i / len(project['actors']), actor['name'] + ' 배우의 고정 목소리를 설계합니다.')
         name = f'{actor["id"]}-voice-reference-{uuid.uuid4().hex[:8]}.wav'
         prompt = f'A native Korean adult speaker matching this fictional character: {actor["visualPrompt"]}. Natural intimate dramatic dialogue, clear Korean pronunciation, warm expressive voice, restrained emotion, consistent tone. This is one adult voice, no music or sound effects.'
-        prompt=actor.get('voiceDescription',prompt)+' '+actor.get('dialect','')
-        reference_text=actor.get('voiceReferenceScript',REFERENCE_TEXT)
+        prompt=(actor.get('voiceDescription') or prompt)+' '+(actor.get('dialect') or '')
+        reference_text=actor.get('voiceReferenceScript') or REFERENCE_TEXT
         meta = invoke(folder, {'kind': 'design', 'text': reference_text, 'instruct': prompt, 'output': str(folder / name)}, progress)
         actor.update(voiceReference=name, voiceReferenceText=reference_text, voiceReferenceHash=hashlib.sha256((folder/name).read_bytes()).hexdigest(), voiceModel=CANDIDATES['voice_design'], voiceVersion=actor.get('voiceVersion', 0) + 1, voiceMeta=meta)
         save(project)

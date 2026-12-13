@@ -259,6 +259,8 @@ def run_job(job):
                 continue
             if video_model=='fasth3':
                 from .fasth3 import native_scene
+                project['productionVoiceModel']=job['options'].get('voiceModel') or SELECTION['voice']
+                store.put(project)
                 engine.clear()
                 if job['options'].get('videoModel')=='singularity_v2':scene['nativeVoiceReferenceMode']=job['options'].get('voiceConditioning','dialogue')
                 files=native_scene(project,scene,DATA/key,checker,progress_for(job,i/len(scenes),1/len(scenes)),store.put,audio_mode=job['options'].get('dialogueAudioMode','native'),model_key='singularity_v2'if job['options'].get('videoModel')=='singularity_v2'else'fasth3')
