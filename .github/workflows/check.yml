@@ -13,9 +13,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install media tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p 'test_*.py' -q
       - run: node --test tests/drama-ui.test.mjs
       - run: python -m compileall -q runtime scripts
-      - run: bash -n scripts/*.sh runtime/drama/*.sh
+      - name: Check all shell scripts
+        run: |
+          for script in scripts/*.sh runtime/drama/*.sh; do
+            bash -n "$script"
+          done
       - run: python -m json.tool infra/stack.json >/dev/null

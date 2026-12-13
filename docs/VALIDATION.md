@@ -17,6 +17,8 @@
 
 기존 silent-H3 지원과 일치하도록 검토 게이트 테스트를 수정했고, FastH3 준비 이후에도 화자가 모호한 대사를 거절하는 검사를 추가했습니다. 새 모델 생성 성공을 시뮬레이션한 것으로 보지 마세요. 모델을 호출하는 유닛 테스트는 CPU stub/mock을 사용합니다.
 
+재현 전 FFmpeg/FFprobe를 설치하세요 (Ubuntu: `sudo apt-get install ffmpeg`, macOS: `brew install ffmpeg`). 미디어 합성·디코딩 검사는 CPU에서도 FFmpeg가 필요합니다.
+
 재현:
 
 ~~~bash
@@ -25,7 +27,7 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s tests -p 'test_*.py' -q
 node --test tests/drama-ui.test.mjs
 .venv/bin/python -m compileall -q runtime scripts
-bash -n scripts/*.sh runtime/drama/*.sh
+for script in scripts/*.sh runtime/drama/*.sh; do bash -n "$script"; done
 .venv/bin/python -m json.tool infra/stack.json >/dev/null
 ~~~
 
