@@ -1,0 +1,27 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.10.0
+torchvision==0.25.0
+transformers==5.20.0
+diffusers @ git+https://github.com/huggingface/diffusers.git@48cdbaef5ee3d718aaee392b44f2099ae511c4a5
+accelerate==1.13.0
+fastapi==0.135.2
+uvicorn==0.42.0
+pillow>=11.0,<13
+numpy>=2.0,<3
+scipy>=1.14,<2
+sentencepiece
+protobuf
+ftfy
+imageio
+imageio-ffmpeg
+boto3
+einops
+xgrammar==0.2.8
+flash-linear-attention==0.6.0
+bitsandbytes==0.50.2
+torchao==0.16.0
+av==16.1.0
+safetensors
+httpx
+cryptography>=44,<47
+python-multipart==0.0.32

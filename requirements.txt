@@ -1,0 +1,10 @@
+# CPU-only dependencies for API, media processing and regression tests.
+fastapi==0.135.2
+uvicorn==0.42.0
+pillow>=11,<13
+numpy>=2,<3
+scipy>=1.14,<2
+python-multipart==0.0.32
+cryptography>=44,<47
+boto3
+httpx

@@ -1,0 +1,6 @@
+{
+  "planner": {"repo": "Qwen/Qwen3.5-4B", "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a", "license": "Apache-2.0"},
+  "portrait": {"repo": "black-forest-labs/FLUX.2-klein-4B", "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294", "license": "Apache-2.0"},
+  "image": {"repo": "Qwen/Qwen-Image-Edit-2511", "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9", "license": "Apache-2.0"},
+  "video": {"repo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "revision": "b8fff7315c768468a5333511427288870b2e9635", "license": "Apache-2.0"}
+}

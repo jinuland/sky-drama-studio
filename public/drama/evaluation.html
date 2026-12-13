@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SCENE / 실제 모델 비교</title><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/evaluation.css"><script src="/assets/evaluation.js" defer></script><script src="/assets/production-guide.js" defer></script></head>
+<body><header><a href="/">◈ SCENE</a><span>MODEL EVALUATION / 2026.10</span><a href="/">스튜디오로 ↗</a></header>
+<main><p class="eyebrow">같은 배우, 같은 목소리, 실제 생성물</p><h1>어떤 모델이<br>이 이야기를 이어갈 수 있을까.</h1><p class="intro">이미지·영상·음성을 실제로 생성해 비교합니다. 배우 유지에 가장 큰 가중치를 두고, 실패한 실행도 함께 남깁니다.</p>
+<section class="production-guide"><h2>드라마 제작에는 어떤 기술이 필요할까요?</h2><p>배우·목소리·장면 연결을 각각 확인해야 한 편이 완성됩니다. 아래 항목은 검증 과제이며, 모델이 지원한다고 설명하는 기능과 실제 통과한 결과를 구분합니다.</p><div class="table-wrap"><table><thead><tr><th>만들고 싶은 것</th><th>검토할 내용</th><th>결과를 볼 때 주의할 점</th></tr></thead><tbody>
+<tr><td>같은 배우의 새 장면</td><td>얼굴·의상·소품·인물 수</td><td>얼굴 점수가 높아도 배우가 복제되면 다시 검토합니다.</td></tr>
+<tr><td>배우 목소리 고정</td><td>복제 음색·한국어 대사·감정·방언</td><td>대사 인식이 정확해도 연기와 북한 말투는 들어봐야 합니다.</td></tr>
+<tr><td>한 사람이 돌아보기</td><td>정면→측면→정면의 얼굴 유지</td><td>옆얼굴 미검출과 실제 인물 변형을 구분합니다.</td></tr>
+<tr><td>두 사람 대화</td><td>발화자·입 모양·목소리 교대</td><td>마지막 대사 반복까지 영상 전체 음성으로 검사합니다.</td></tr>
+<tr><td>액션·가림</td><td>손·신체·접촉·가렸다 나타난 얼굴</td><td>현재 대화 테스트 결과로 액션 품질을 추정하지 않습니다.</td></tr>
+<tr><td>앞 장면에서 이어가기</td><td>포즈·공간·조명·소품 연결</td><td>마지막 프레임 추출과 자연스러운 연속 동작 생성은 다른 단계입니다.</td></tr>
+<tr><td>다음 편 만들기</td><td>배우·목소리 버전·결말·미해결 사건</td><td>회차의 기준 자료와 마지막 상황을 함께 이어받습니다.</td></tr>
+</tbody></table></div><h3>처음 만든다면 이렇게 선택하세요</h3><p>아래 선택은 현재 L40S 서버의 제한된 과제에 대한 제작 판단입니다. 보편적인 SOTA 순위가 아닙니다. 시간은 해상도·길이·모델 로딩·검사 포함 범위가 달라 직접 순위를 매길 수 없습니다.</p><div class="table-wrap"><table><thead><tr><th>단계 / 모델</th><th>현재 쓸 때 좋은 점</th><th>약점·미검증 영역</th><th>이 서버에서 한 일</th></tr></thead><tbody>
+<tr><td>배우 사진<br>FLUX.2 klein 4B</td><td>후보를 반복 생성하고 직접 고를 때 사용</td><td>배우 사진을 만든 것만으로 다른 장면의 동일성이 보장되지 않음</td><td>공통 이미지 2건 생성, 약 16~96초. 초기 로딩 차이 포함</td></tr>
+<tr><td>장면 이미지<br>Qwen-Image-2.1</td><td>고정한 여러 배우 사진을 장면에 참조하는 현재 기본 경로</td><td>정면 구도 편향·손·인물 배치와 나이는 직접 검토</td><td>공통 이미지 2건 약 65~78초. 〈경계선〉 12장 생성</td></tr>
+<tr><td>이미지 대안<br>Qwen-Image-Edit-2511</td><td>같은 배우 참조 조건으로 비교 가능</td><td>현재 과제는 2.1보다 오래 걸림. 모든 연출에서 품질 열세라는 뜻은 아님</td><td>공통 이미지 2건 약 303~329초</td></tr>
+<tr><td>빠른 대사 영상<br><a href="https://nuvalab.ai/fasth3/">FastH3 Omni</a></td><td>이미지·음성 참조와 8단계 추론으로 빠르게 테이크 제작</td><td>현재 구현은 참조 영상 생성. 시작 이미지 픽셀 고정·다인 립싱크·큰 동작은 별도 검증</td><td>단일 인물 기준 약 104초 영상 추론 사례. 음성 복제·전체 검사까지의 총 시간은 더 김</td></tr>
+<tr><td>영상 비교<br>MiniMax H3 / HunyuanCustom</td><td>다중 조건·주체 유지 후보를 느린 고품질 경로로 비교</td><td>현재 환경의 로딩·오프로딩 비용이 큼. <a href="https://github.com/Tencent-Hunyuan/HunyuanCustom">HunyuanCustom</a>의 다중 주체 지원 설명과 1인 테스트 결과를 구분</td><td>H3 두 인물 사례 약 2,466초 / HunyuanCustom 1인 약 1,797초. 원본 아래 제공</td></tr>
+<tr><td>시작 이미지 기반<br>Kandinsky 6 Pro distill</td><td>선택한 키프레임에서 무음 영상을 먼저 제작</td><td>음성과 입 모양은 후처리가 필요. 두 인물 대화 완성 경로로 자동 통과시키지 않음</td><td>두 인물 장면 약 699초</td></tr>
+<tr><td>고정 배우 목소리<br><a href="https://github.com/fishaudio/fish-speech">Fish S2-Pro</a> / Qwen3-TTS VoiceDesign</td><td>VoiceDesign으로 가상 목소리 기준 생성, Fish로 배우별 대사를 복제</td><td>대사 정확도·목소리 구별·연기·북한 억양을 각각 평가. 모델 교체 로딩이 병목</td><td>〈경계선〉에 사용. 최종 AAC에서 화자·대사를 재검사</td></tr>
+</tbody></table></div><p>FLUX.3·LTX-2.5 접근 권한이 필요한 후보, 액션과 긴 영상 연결, 추가 음성 후보의 재시도는 아직 완료 결과에 포함하지 않습니다. 이전 음성 실행의 저장 공간·FFmpeg 오류는 모델 품질 실패로 점수화하지 않습니다.</p><h3>현재 진행 중인 공통 장면 비교</h3><p id="production-guide-status">실측 자료를 불러오는 중입니다.</p><div id="production-guide-results"></div><p>각 행은 해당 사례의 결과입니다. ‘생성됨’은 연출·립싱크 통과를 뜻하지 않습니다. 얼굴 유사도는 확률이 아니며 다른 모델의 전체 품질 순위로 해석하지 마세요.</p></section>
+<div class="actions"><a href="/api/evaluation/media/evaluation-summary.pdf">한 장 요약 PDF ↓</a><a href="/api/evaluation/media/evaluation-report.json">측정 원본 JSON ↓</a><a href="/api/evaluation/media/evaluation-manifest.json">파일 해시·보관 목록 ↓</a></div>
+<p id="status" role="status">평가 자료를 불러오는 중입니다.</p><section id="final-example" hidden></section><section id="summary"></section>
+<section class="rubric"><h2>평가 기준</h2><div id="rubric"></div><p id="limitations"></p></section>
+<section><h2>배우 기준 사진과 목소리</h2><p>같은 배우의 사진과 고정 목소리를 사용해 비교합니다. 동시 생성 음성은 시연 대사 2개, TTS 4종은 공통 대사 4개로 평가해 조건이 다릅니다.</p><div id="reference-cast" class="reference-grid"></div></section>
+<section><h2>실제 출력 비교</h2><div class="filters" id="filters"><button data-filter="all" aria-pressed="true">전체</button><button data-filter="image">이미지</button><button data-filter="video">영상</button><button data-filter="voice">음성</button><button data-filter="anyid">다중 참조 영상</button><button data-filter="omni">영상·음성 동시 생성</button></div><div id="evidence" class="evidence"></div></section>
+<section><h2>편집된 시연용 장면</h2><p>공통 프롬프트 A/B와 별도의 실행입니다. 사람이 구도를 정리한 효과와 모델 자체 성능을 섞어 평가하지 않습니다.</p><div id="curated" class="curated"></div></section>
+<section id="route-alternatives" hidden></section><section id="sync-results" hidden></section><section id="upscale-examples" hidden></section><section><h2>직접 검토와 실행 이력</h2><div id="review"></div><div id="history"></div><div id="unavailable"></div></section>
+<footer>얼굴·화자 유사도는 확률이 아닙니다. 자동 점수는 영화의 완성도나 청취 자연스러움 점수를 대신하지 않습니다.</footer></main></body></html>

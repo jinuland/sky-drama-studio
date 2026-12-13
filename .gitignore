@@ -1,0 +1,16 @@
+.venv/
+.runtime/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+node_modules/
+output/
+*.log
+*.sqlite3*
+*.safetensors
+*.mp4
+*.wav
+.DS_Store
+.playwright-cli/

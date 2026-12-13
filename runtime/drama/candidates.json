@@ -1,0 +1,124 @@
+{
+  "fish_drama3": {
+    "repo": "fishaudio/drama-3",
+    "revision": "b2b5ee998034b2975720906c815e7fb0e9f007bd",
+    "license": "Fish Audio Community",
+    "role": "Korean expressive voice cloning / evaluation candidate",
+    "codeRevision": "541566932abbaebcb0a40e562a1f846738383f38",
+    "allowPth": true
+  },
+  "fish_s2": {
+    "repo": "fishaudio/s2-pro",
+    "revision": "1de9996b6be38b745688de084d87a5633f714e4e",
+    "license": "Fish Audio Research",
+    "role": "Korean expressive voice cloning / comparison candidate",
+    "codeRevision": "541566932abbaebcb0a40e562a1f846738383f38",
+    "allowPth": true
+  },
+  "minimax_h3": {
+    "repo": "MiniMaxAI/MiniMax-H3",
+    "revision": "42ed227ee7df40d41602854ae760620d6eb651fe",
+    "license": "MiniMax H3 Community",
+    "role": "multi-reference image/audio-to-video / evaluation candidate",
+    "allowPatterns": [
+      "modular_model_index.json",
+      "model_index.json",
+      "text_encoder/*",
+      "tokenizer/*",
+      "processor/*",
+      "vae/*",
+      "audio_vae/*",
+      "transformer_ref/*",
+      "scheduler/*",
+      "audio_scheduler/*"
+    ]
+  },
+  "planner38": {
+    "repo": "Qwen/Qwen3.8-27B",
+    "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "license": "Apache-2.0",
+    "role": "Korean screenplay / evaluation candidate",
+    "quantization": "bitsandbytes NF4 double quantization, BF16 compute"
+  },
+  "image21": {
+    "repo": "Qwen/Qwen-Image-2.1",
+    "revision": "d26bb61231c349cf6b7896fa83353113880e1ba3",
+    "license": "Qwen Research",
+    "role": "reference-image editing / evaluation candidate"
+  },
+  "kandinsky6": {
+    "repo": "kandinskylab/Kandinsky-6.0-Pro-distill-5s-Diffusers",
+    "revision": "80d5e6c7f646c5f512b684e2da0765618d805894",
+    "license": "MIT",
+    "role": "image-to-video / evaluation candidate"
+  },
+  "voice_design": {
+    "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "license": "Apache-2.0",
+    "role": "fictional actor voice reference"
+  },
+  "voice_clone": {
+    "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+    "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "license": "Apache-2.0",
+    "role": "Korean dialogue voice cloning / evaluation candidate"
+  },
+  "moss_voice": {
+    "repo": "OpenMOSS-Team/MOSS-TTS-v1.5",
+    "revision": "cdd3b911b1585e3f2dbc7775ef10f9926f58850a",
+    "license": "Apache-2.0",
+    "role": "Korean voice cloning / comparison candidate"
+  },
+  "moss_codec": {
+    "repo": "OpenMOSS-Team/MOSS-Audio-Tokenizer",
+    "revision": "3cd226ba2947efa357ef453bcad111b6eafba782",
+    "license": "Apache-2.0",
+    "role": "pinned MOSS speech codec"
+  },
+  "speaker_metric": {
+    "repo": "microsoft/wavlm-base-plus-sv",
+    "revision": "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e",
+    "license": "MIT",
+    "role": "speaker consistency evaluation, not identity proof",
+    "allowBin": true
+  },
+  "asr_metric": {
+    "repo": "openai/whisper-large-v3-turbo",
+    "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+    "license": "MIT",
+    "role": "Korean dialogue transcription evaluation"
+  },
+  "anyid": {
+    "repo": "JonneyWang/AnyID",
+    "revision": "d516b069c7ba6cfd487cfa432a4d44509b020fa2",
+    "license": "CC-BY-NC-SA-4.0",
+    "role": "multi-reference actor identity preservation / preview evaluation",
+    "codeRevision": "239fa15a401ff4f1abcbd90ead4a57d5505e87e2"
+  },
+  "upscale": {
+    "repo": "kandinskylab/Kandinsky-6.0-VSR-distilled2steps-5s-Diffusers",
+    "revision": "3d6672923a4dfcd387961864654e123dd53b8ee4",
+    "license": "MIT",
+    "role": "selected-clip video super resolution / last implementation priority"
+  },
+  "wan_native": {
+    "repo": "Wan-AI/Wan2.2-TI2V-5B",
+    "revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
+    "license": "Apache-2.0",
+    "role": "official native backbone for AnyID reference conditioning",
+    "allowPth": true,
+    "allowPatterns": [
+      "*.json",
+      "*.safetensors",
+      "*.pth",
+      "google/**"
+    ]
+  },
+  "voice_clone_small": {
+    "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+    "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+    "license": "Apache-2.0",
+    "role": "Korean low-memory voice cloning / measured drama study candidate"
+  }
+}

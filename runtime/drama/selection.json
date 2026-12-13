@@ -1,0 +1,11 @@
+{
+  "status": "packaged_recipe",
+  "planner": "planner38",
+  "portrait": "portrait",
+  "image": "image21",
+  "video": "minimax_h3",
+  "voice": "fish_s2",
+  "note": "Source model recipe. A fresh deployment must separately verify model access, runtime setup and actual output quality.",
+  "nativeVoice": "voice_clone",
+  "upscale": "upscale"
+}

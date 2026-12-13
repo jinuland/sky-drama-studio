@@ -1,0 +1,5 @@
+[
+  {"model":"FLUX 3 Image Klein","repo":"black-forest-labs/flux-3-image-klein","revision":"337337621b8526e120f2275d250242f4a6bedd75","status":"access_required","actualInference":false,"note":"현재 실행 계정에서 다운로드 접근을 완료하지 못했습니다."},
+  {"model":"LTX-2.5","repo":"Lightricks/LTX-2.5","revision":"49b093a39c19169a8a81721dcc541e07e945232f","status":"access_required","actualInference":false,"note":"현재 실행 계정에서 다운로드 접근을 완료하지 못했습니다."},
+  {"model":"Kandinsky 6 Full Pro","repo":"kandinskylab/Kandinsky-6.0-Pro-5s-Diffusers","revision":"7be18aed6fbd64653c0c4872fddfe4a3e3e109f5","status":"access_required","actualInference":false,"note":"증류판의 결과를 Full Pro의 결과로 사용하지 않습니다."}
+]
