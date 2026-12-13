@@ -1,0 +1,392 @@
+{
+  "date": "2026-12-13",
+  "repository": "https://github.com/jinuland/sky-drama-studio",
+  "scope": "One new isolated AWS stack; existing services untouched",
+  "validatedCodeCommit": "add69cda623afdff3f9b15403fa9a3624540e5cd",
+  "environment": {
+    "region": "ap-northeast-2",
+    "instanceType": "g6e.4xlarge",
+    "gpu": "NVIDIA L40S 48GB",
+    "python": "3.11.18",
+    "torch": "2.10.0+cu128",
+    "transformers": "5.20.0",
+    "diffusers": "0.42.0.dev0"
+  },
+  "security": {
+    "checkedAt": "2026-12-13T04:40:29.347659+00:00",
+    "inboundRules": 0,
+    "s3PublicAccessBlocks": {
+      "BlockPublicAcls": true,
+      "IgnorePublicAcls": true,
+      "BlockPublicPolicy": true,
+      "RestrictPublicBuckets": true
+    },
+    "safetyStopEnabled": true,
+    "safetyStopAt": "at(2026-12-13T05:06:36)"
+  },
+  "cpuTests": 175,
+  "uiTests": 40,
+  "apiStages": {
+    "baseline": [
+      {
+        "kind": "plan",
+        "apiWallSeconds": 179.058,
+        "state": "done"
+      }
+    ],
+    "baseline-cast": [
+      {
+        "kind": "cast",
+        "apiWallSeconds": 76.195,
+        "state": "done"
+      }
+    ],
+    "baseline-storyboard": [
+      {
+        "kind": "storyboard",
+        "apiWallSeconds": 337.924,
+        "state": "done"
+      }
+    ],
+    "baseline-video": [
+      {
+        "kind": "video",
+        "apiWallSeconds": 988.614,
+        "state": "done"
+      }
+    ],
+    "baseline-export": [
+      {
+        "kind": "export",
+        "apiWallSeconds": 3.84,
+        "state": "done"
+      }
+    ],
+    "native-s1": [
+      {
+        "kind": "video",
+        "apiWallSeconds": 1507.066,
+        "state": "done"
+      }
+    ],
+    "native-s2": [
+      {
+        "kind": "video",
+        "apiWallSeconds": 276.3,
+        "state": "done"
+      }
+    ],
+    "native-export": [
+      {
+        "kind": "export",
+        "apiWallSeconds": 4.376,
+        "state": "done"
+      }
+    ]
+  },
+  "exports": [
+    {
+      "asset": "../media/minseo-wan-silent.mp4",
+      "sha256": "e6ed4916c8d7b1af79fb497e0c81cffad1edf168fa66a08269fd1023b0355e37",
+      "bytes": 1087948,
+      "fullDecodePassed": true,
+      "containerSeconds": 10.0,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 864,
+          "height": 480,
+          "r_frame_rate": "24/1",
+          "duration": "10.000000",
+          "nb_frames": "240"
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "r_frame_rate": "0/0",
+          "duration": "10.000000",
+          "nb_frames": "470",
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ]
+    },
+    {
+      "asset": "../media/minseo-native-av.mp4",
+      "sha256": "ec6ec75c787b5eb5f51ca8900d85f7ac30f77caf4927947ddc48cb776c3810c6",
+      "bytes": 1327269,
+      "fullDecodePassed": true,
+      "containerSeconds": 10.001,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 864,
+          "height": 480,
+          "r_frame_rate": "24/1",
+          "duration": "10.000000",
+          "nb_frames": "240"
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "r_frame_rate": "0/0",
+          "duration": "10.001000",
+          "nb_frames": "470",
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ]
+    }
+  ],
+  "nativeCuts": [
+    {
+      "scene": "s1",
+      "dialogue": "민서: 다시 시작할게.",
+      "model": {
+        "repo": "FastVideo/FastH3-Omni-Comfy",
+        "revision": "82eff2a6eee6c962846879f4bab52610a4df24d3",
+        "runtimeRepo": "Comfy-Org/ComfyUI",
+        "runtimeRevision": "b1a247c9cf9dbfda4b2c0a0c1d50950667eeaa0c"
+      },
+      "parameters": {
+        "attention": "native dense attention",
+        "quantization": "INT8 ConvRot diffusion + text encoder; FP16 video VAE; FP32 audio VAE",
+        "steps": 8,
+        "frames": 124,
+        "fps": 24,
+        "width": 864,
+        "height": 480,
+        "torch": "2.10.0+cu128",
+        "cudaDevice": "NVIDIA L40S",
+        "peakAllocatedGB": 32.157
+      },
+      "referenceImageCount": 2,
+      "workerSeconds": 167.891,
+      "timings": {
+        "conditioner_load": 2.486,
+        "reference_encoding": 17.655,
+        "transformer_load": 3.417,
+        "denoise": 109.372,
+        "decode": 10.685,
+        "encode": 0.858
+      },
+      "conditioningVoiceModel": {
+        "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+        "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+        "license": "Apache-2.0",
+        "role": "Korean dialogue voice cloning / evaluation candidate"
+      },
+      "conditioningVoiceSeconds": 552.52,
+      "wholeTranscript": " 다시 시작할게",
+      "wholeNormalizedKoreanCER": 0.0,
+      "nativeAudioUnmodified": true,
+      "faceMetric": {
+        "status": "review",
+        "scannedFrames": 124,
+        "reviewFrameCount": 1,
+        "minimumCosine": 0.616661
+      },
+      "lipSyncApproved": false
+    },
+    {
+      "scene": "s2",
+      "dialogue": "민서: 내 이야기를 써야지.",
+      "model": {
+        "repo": "FastVideo/FastH3-Omni-Comfy",
+        "revision": "82eff2a6eee6c962846879f4bab52610a4df24d3",
+        "runtimeRepo": "Comfy-Org/ComfyUI",
+        "runtimeRevision": "b1a247c9cf9dbfda4b2c0a0c1d50950667eeaa0c"
+      },
+      "parameters": {
+        "attention": "native dense attention",
+        "quantization": "INT8 ConvRot diffusion + text encoder; FP16 video VAE; FP32 audio VAE",
+        "steps": 8,
+        "frames": 124,
+        "fps": 24,
+        "width": 864,
+        "height": 480,
+        "torch": "2.10.0+cu128",
+        "cudaDevice": "NVIDIA L40S",
+        "peakAllocatedGB": 32.155
+      },
+      "referenceImageCount": 2,
+      "workerSeconds": 199.187,
+      "timings": {
+        "conditioner_load": 2.318,
+        "reference_encoding": 8.877,
+        "transformer_load": 3.418,
+        "denoise": 161.322,
+        "decode": 14.081,
+        "encode": 0.863
+      },
+      "conditioningVoiceModel": {
+        "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+        "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+        "license": "Apache-2.0",
+        "role": "Korean dialogue voice cloning / evaluation candidate"
+      },
+      "conditioningVoiceSeconds": 10.29,
+      "wholeTranscript": " 내 이야기를 써야지.",
+      "wholeNormalizedKoreanCER": 0.0,
+      "nativeAudioUnmodified": true,
+      "faceMetric": {
+        "status": "matched",
+        "scannedFrames": 124,
+        "reviewFrameCount": 0,
+        "minimumCosine": 0.768254
+      },
+      "lipSyncApproved": false
+    }
+  ],
+  "nativeSmoke": {
+    "ready": true,
+    "revision": "82eff2a6eee6c962846879f4bab52610a4df24d3",
+    "technicalChecks": [
+      "actual generation",
+      "video/audio streams",
+      "full decode",
+      "non-silent native audio"
+    ],
+    "qualityReview": "pending: listen, check words, voice identity, lips and faces",
+    "seconds": 132.194,
+    "audioRms": 0.17895248225657137,
+    "torch": "2.10.0+cu128",
+    "gpu": "NVIDIA L40S"
+  },
+  "nativeSmokeASR": {
+    "transcript": " 안녕하세요 오늘의 이야기를 시작할게요",
+    "expected": "안녕하세요. 오늘의 이야기를 시작할게요.",
+    "normalizedKoreanCER": 0.0,
+    "secondsChecked": 5.184,
+    "asrModel": {
+      "repo": "openai/whisper-large-v3-turbo",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "license": "MIT",
+      "role": "Korean dialogue transcription evaluation"
+    },
+    "device": "cpu",
+    "note": "ASR checks spoken words; it does not approve voice naturalness or lip sync."
+  },
+  "finalExportASR": {
+    "status": "aligned",
+    "transcript": " 다시 시작할게 내 이야기를 써야지",
+    "normalizedKoreanCER": 0.0,
+    "precision": "CPU FP32",
+    "asrModel": {
+      "repo": "openai/whisper-large-v3-turbo",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "license": "MIT",
+      "role": "Korean dialogue transcription evaluation"
+    },
+    "sourceAudioSHA256": "287006ebc60f52fe9c89330a28f8abb5252d87fdb18d21da37f4d1c41cceae60"
+  },
+  "finalExportAudio": {
+    "fiveSecondHalvesRMS": [
+      0.08531285646040879,
+      0.16319930413770115
+    ]
+  },
+  "browserPlayback": {
+    "duration": 10.001,
+    "currentTime": 10.001,
+    "ended": true,
+    "readyState": 4,
+    "width": 864,
+    "height": 480,
+    "error": null,
+    "totalVideoFrames": 244,
+    "droppedVideoFrames": 0,
+    "mutedForAutoplay": true,
+    "counterNote": "totalVideoFrames is a cumulative browser counter; the exported video stream has 240 encoded frames."
+  },
+  "backup": {
+    "archiveBytes": 25149796,
+    "archiveSHA256": "8a4b85327a4424f9c01f75050e869a4d00f25fd20d5566391949bb00cd901221",
+    "archiveMembers": 124,
+    "sqliteIntegrity": "ok",
+    "projectCount": 1,
+    "preservedMP4Count": 6,
+    "finalMedia": [
+      {
+        "name": "baseline-export",
+        "sha256": "e6ed4916c8d7b1af79fb497e0c81cffad1edf168fa66a08269fd1023b0355e37"
+      },
+      {
+        "name": "native-export",
+        "sha256": "ec6ec75c787b5eb5f51ca8900d85f7ac30f77caf4927947ddc48cb776c3810c6"
+      }
+    ],
+    "mode": "0o600",
+    "freshServerRestoreTested": false
+  },
+  "cleanup": {
+    "checkedAt": "2026-12-13T04:53:23.624098+00:00",
+    "allDeleted": true,
+    "forceTerminateUsed": true,
+    "checks": [
+      {
+        "type": "AWS::S3::Bucket",
+        "deleted": true,
+        "response": "404"
+      },
+      {
+        "type": "AWS::EC2::SecurityGroup",
+        "deleted": true,
+        "response": "InvalidGroup.NotFound"
+      },
+      {
+        "type": "AWS::EC2::Instance",
+        "deleted": true,
+        "response": "terminated"
+      },
+      {
+        "type": "AWS::IAM::InstanceProfile",
+        "deleted": true,
+        "response": "NoSuchEntity"
+      },
+      {
+        "type": "AWS::IAM::Role",
+        "deleted": true,
+        "response": "NoSuchEntity"
+      },
+      {
+        "type": "AWS::Scheduler::Schedule",
+        "deleted": true,
+        "response": "ResourceNotFoundException"
+      },
+      {
+        "type": "AWS::IAM::Role",
+        "deleted": true,
+        "response": "NoSuchEntity"
+      },
+      {
+        "type": "AWS::EC2::Volume",
+        "deleted": true,
+        "response": "InvalidVolume.NotFound"
+      },
+      {
+        "type": "AWS::EC2::NetworkInterface",
+        "deleted": true,
+        "response": "InvalidNetworkInterfaceID.NotFound"
+      },
+      {
+        "type": "AWS::CloudFormation::Stack",
+        "deleted": true,
+        "response": "ValidationError"
+      }
+    ],
+    "borrowedNetworking": {
+      "vpcPresent": true,
+      "subnetPresent": true
+    }
+  },
+  "limits": [
+    "Single fictional adult, two five-second cuts only",
+    "Fresh inference subprocess per task; cache state and inputs differ, not an equal-input repeat benchmark",
+    "First native cut has one face-review frame; face metrics are not identity guarantees",
+    "Naturalness and lip sync are not approved",
+    "Fresh-server backup restore and other model adapters not tested"
+  ]
+}

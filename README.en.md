@@ -4,9 +4,9 @@
 
 [한국어 기본 문서](README.md) · [Deployment and deletion](docs/DEPLOYMENT.en.md) · [Model setup](docs/MODELS.md) · [Validation](docs/VALIDATION.md)
 
-![Actual standalone UI, before model installation](docs/media/studio.png)
+![Actual AWS-generated storyboard in the standalone studio](docs/media/studio.png)
 
-This screenshot shows the locally running UI. It is not evidence of GPU generation. The application is an asynchronous production studio, separate from the live-shopping service. A one-minute film is assembled from multiple shots; live B300 benchmark latency does not apply here.
+This screenshot was captured after planning, actor casting and two keyframes were generated on the actual AWS L40S deployment. Video and lifecycle results are recorded separately in the [validation report](docs/VALIDATION.md). The application is an asynchronous production studio, separate from the live-shopping service. A one-minute film is assembled from multiple shots; live B300 benchmark latency does not apply here.
 
 ## Production workflow
 
@@ -17,6 +17,8 @@ This screenshot shows the locally running UI. It is not evidence of GPU generati
 5. Edit shot order, length and subtitles; assemble and export the finished MP4. Continue projects as series episodes.
 
 Nonhuman characters need visual review. Face similarity and speech recognition alone cannot establish good lip sync or natural performance. Explicitly name dialogue speakers when multiple characters are visible.
+
+[Actual talking MP4](docs/media/minseo-native-av.mp4) · [Silent Wan MP4](docs/media/minseo-wan-silent.mp4)
 
 ## Architecture
 
@@ -48,6 +50,6 @@ Kling/Seedance provider adapters, distributed job orchestration, public HTTPS se
 
 ## Validation and limitations
 
-Local checks passed: **171 CPU tests and 40 UI tests**, Python compilation, shell/JSON syntax and a real browser UI load. This extraction has not yet completed a fresh AWS create→GPU generation→backup→destroy trial. No new GPU was launched, no new inference timings were measured, and existing production services were left unchanged. CI covers CPU behavior, not GPU quality or performance.
+Passed **175 CPU tests and 40 UI tests**. A new isolated Seoul L40S deployment completed planning, casting, keyframes, Wan video, Qwen voice conditioning, FastH3 native A/V, two-shot MP4 export, full browser playback, backup verification and **complete test-stack deletion**. Both lines in the final exported audio transcribed with normalized CER 0. One frame in the first native clip remains flagged for face review; naturalness and lip sync are not approved. Existing services were untouched. See the [measured results and limitations](docs/VALIDATION.md) and [machine-readable cleanup receipt](docs/validation/aws-2026-12-13.json). CI covers CPU behavior, not GPU quality.
 
 Code is [MIT](LICENSE). Model weights, third-party runtimes and AWS icons retain their respective licenses. Some voice models have research/community restrictions; verify commercial rights separately. User projects, credentials, private media and model weights are excluded.

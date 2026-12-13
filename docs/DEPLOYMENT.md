@@ -1,6 +1,6 @@
 # 배포부터 전체 삭제까지
 
-이 문서는 새 계정의 독립 스튜디오 한 대를 대상으로 합니다. 기존 라이브·쇼핑·드라마 서비스에 연결하지 않습니다. GPU 생성·스토리지는 유료입니다. **새 AWS 배포를 이번 분리 작업에서 실행한 것은 아닙니다.**
+이 문서는 새 계정의 독립 스튜디오 한 대를 대상으로 합니다. 기존 라이브·쇼핑·드라마 서비스에 연결하지 않습니다. GPU 생성·스토리지는 유료입니다. 실제 독립 AWS 시험 범위와 결과는 [검증 기록](VALIDATION.md)을 참고하세요.
 
 ## 1. 준비
 
@@ -152,3 +152,34 @@ aws --profile "$STUDIO_PROFILE" --region "$STUDIO_REGION" ec2 describe-instances
 ~~~
 
 `.runtime/ACCOUNT-REGION-STACK.json`은 작업 상태이며 삭제 완료 시 제거합니다. 삭제 전 파일을 보관하면 정확한 InstanceId/BucketName/StopSchedule을 직접 점검할 수 있습니다. AWS 비용 화면의 반영 지연은 리소스 잔존 여부와 별개입니다.
+
+### EC2가 종료 대기에서 오래 머무는 경우
+
+백업과 미디어 해시 검사가 끝났고 일반 `destroy`가 종료 대기에서 멈춘 경우에만 [AWS의 강제 종료 방식](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-terminate-methods.html)을 검토합니다. 아래는 **현재 계정·스택 확인이 성공한 경우에만** 해당 스택의 정확한 서버를 선택합니다. OS 종료를 생략하므로 보존할 데이터가 남아 있는 서버에 쓰지 마세요. 기존 `destroy`가 아직 대기 중이라면 종료 확인 후 나머지 정리를 계속합니다. 이미 실패해 끝났다면 마지막 명령으로 재실행합니다.
+
+~~~bash
+if studio status; then
+  STUDIO_INSTANCE=$(aws --profile "$STUDIO_PROFILE" --region "$STUDIO_REGION" \
+    cloudformation describe-stacks --stack-name "$STUDIO_STACK" \
+    --query 'Stacks[0].Outputs[?OutputKey==`InstanceId`].OutputValue' --output text)
+  aws --profile "$STUDIO_PROFILE" --region "$STUDIO_REGION" ec2 terminate-instances \
+    --instance-ids "$STUDIO_INSTANCE" --force --skip-os-shutdown
+fi
+# 기존 destroy 명령이 종료된 뒤, 필요하면 같은 스택만 다시 정리합니다.
+studio destroy --purge-data --confirm-stack "$STUDIO_STACK"
+~~~
+
+강제 요청 수락은 실제 삭제 완료와 다릅니다. `terminated`, EBS 삭제와 CloudFormation 삭제까지 확인하세요. 이번 시험에서도 일반 종료 대기가 길어 백업 검사 후 이 방식을 사용했습니다.
+
+## 실제 작업 검증 명령
+
+GPU 설치 후 SSM 터널을 열어 둔 별도 로컬 터미널에서 다음 명령을 실행하면 로그인 비밀번호를 숨겨 입력받아 실제 기획 → 배우 → 이미지 → 영상 → 내보내기 작업을 순서대로 요청합니다. CPU mock을 사용하지 않습니다.
+
+~~~bash
+.venv/bin/python scripts/validate-api.py --username director \
+  --planner-model planner38 --mode quality --output .runtime/my-validation
+~~~
+
+짧은 가상 인물 1명·2컷의 무대사 드라마를 요청하며, 완료되면 `.runtime/my-validation/final.mp4`와 작업별 JSON을 저장하고 FFprobe·전체 디코딩 검사를 실행합니다. 생성 모델의 요청 불이행이나 형식 오류, 메모리 부족 등은 실패로 중단합니다. `acceptReview`는 기술 경로 검사를 위한 명시적 API 옵션이며 얼굴·동작의 품질 승인으로 간주하지 않습니다. 실제 결과를 직접 재생해 검토하세요.
+
+기존 프로젝트의 한 단계만 다시 검증하려면 출력된 project ID와 `--stage plan|cast|storyboard|video|export|download`를 사용합니다. 이미 생성된 특정 장면을 다시 만들 때는 `--stage video --scene-id s1`처럼 선택합니다. FastH3는 실제 smoke 시험 후 `--video-model fasth3`로 선택합니다. 생성 결과에 대사가 있으면 음성 경로를 준비해야 합니다. 이 명령은 AWS 리소스를 자동 삭제하지 않으므로 검증 후 반드시 6~7단계의 백업·삭제를 수행하세요.

@@ -1,6 +1,6 @@
 # 모델·GPU 설치와 생성 검증
 
-CPU 설치와 GPU 준비는 별개입니다. 기본 AWS 서버는 NVIDIA L40S 48GB급 `g6e.4xlarge`이며, **이 독립판에서 새 GPU 추론을 실행한 검증 기록은 아직 없습니다.** 아래는 기존 구현을 분리한 설치 레시피입니다. 다운로드 권한·메모리·CUDA·패키지 호환을 실제 서버에서 확인하세요.
+CPU 설치와 GPU 준비는 별개입니다. 기본 AWS 서버는 NVIDIA L40S 48GB급 `g6e.4xlarge`이며, **실제 AWS 배포와 GPU 추론 결과는 [검증 기록](VALIDATION.md)에 있습니다.** 아래는 모델별 설치 레시피입니다. 다운로드 권한·메모리·CUDA·패키지 호환을 실제 서버에서 확인하세요.
 
 ## 모델 경로
 
@@ -14,7 +14,7 @@ CPU 설치와 GPU 준비는 별개입니다. 기본 AWS 서버는 NVIDIA L40S 48
 | 음성 | Qwen TTS, Fish 선택 경로 | 목소리 참조·복제·평가 |
 | 후보·연구 | Kandinsky, MOSS, AnyID, 업스케일, Singularity 등 | 런타임별 준비 필요, 기본 보장 아님 |
 
-정확한 모델 ID·revision은 `models.json`, `candidates.json`, `fasth3.json`을 확인하세요. 코드와 가중치 라이선스는 다릅니다. 원래 프로젝트의 고급 선택은 `selection.json`에 보존했으며, **처음 배포한 서버에서 전부 설치된 것으로 간주하지 않습니다.** 첫 설치는 아래 baseline을 권장합니다.
+정확한 모델 ID·revision은 `models.json`, `candidates.json`, `fasth3.json`을 확인하세요. 코드와 가중치 라이선스는 다릅니다. 원래 프로젝트의 고급 선택은 `selection.json`에 보존했으며, **처음 배포한 서버에서 전부 설치된 것으로 간주하지 않습니다. 4B 기획 모델은 별도 실험 경로이며 권장 baseline은 27B NF4를 사용합니다.** 첫 설치는 아래 baseline을 권장합니다.
 
 ## 1. 서버 셸 접속
 
@@ -49,13 +49,13 @@ bash runtime/drama/bootstrap_voice.sh
 sudo systemctl restart scene-studio
 ~~~
 
-기획 Qwen3.5-4B, 초상 FLUX.2-klein-4B, 이미지 Qwen-Image-Edit-2511, 영상 Wan2.2-TI2V-5B, Qwen 음성을 선택합니다. **Wan으로 구성했음을 명시하는 선택**이며 FastH3를 요청했는데 몰래 Wan으로 대신 생성하는 기능은 없습니다. 5초 이하의 무대사 컷부터 테스트하세요. 기본 `requirements.txt`는 CPU API용이고, `runtime/drama/requirements.txt`는 별도 GPU용입니다.
+기획 Qwen3.8-27B(NF4), 초상 FLUX.2-klein-4B, 이미지 Qwen-Image-Edit-2511, 영상 Wan2.2-TI2V-5B, Qwen 음성을 선택합니다. **Wan으로 구성했음을 명시하는 선택**이며 FastH3를 요청했는데 몰래 Wan으로 대신 생성하는 기능은 없습니다. 5초 이하의 무대사 컷부터 테스트하세요. 기본 `requirements.txt`는 CPU API용이고, `runtime/drama/requirements.txt`는 별도 GPU용입니다.
 
-Qwen 음성 런타임은 `voice-env`에 격리됩니다. 음성 모델은 첫 실행에 추가 다운로드될 수 있습니다. 참조 사진·음성 업로드는 사용 권한이 있는 가상/자체 배우 자료로 합니다.
+Qwen 음성 런타임은 `voice-env`에 격리됩니다. 설치 스크립트가 고정 음성 설계·복제 가중치와 ASR·화자 비교 모델도 함께 내려받습니다. 참조 사진·음성 업로드는 사용 권한이 있는 가상/자체 배우 자료로 합니다.
 
 ## 3. FastH3 추가 설치와 실제 A/V 시험
 
-baseline 설치 후 같은 서버에서:
+baseline 설치 후 같은 서버에서 (L40S 실측 통과 환경은 Torch 2.10 + CUDA 12.8입니다):
 
 ~~~bash
 cd /opt/scene-studio
@@ -66,7 +66,9 @@ sudo install -d -o ubuntu -g ubuntu /opt/dlami/nvme/scene-fasth3
 sudo systemctl restart scene-studio
 ~~~
 
-`bootstrap_fasth3.py`는 고정 revision과 파일 SHA256을 검증하지만 **추론은 하지 않습니다.** `smoke-fasth3.py`는 512×288·124프레임의 짧은 네이티브 A/V를 실제 생성하고 FFprobe의 영상·음성 트랙, 전체 디코딩, 모델 revision을 확인한 경우에만 `fasth3-tested.json`을 기록합니다. 모델이 스스로 말하는 시험이며 배우 목소리 복제 정확도를 검증하는 시험은 아닙니다.
+`bootstrap_fasth3.py`의 기본 PyTorch 휠은 CUDA 12.8입니다. `SCENE_FASTH3_CUDA=cu130`은 별도 실험 선택이며, 이번 L40S 시험에서는 CUDA 13 경로가 Qwen3VL의 cuBLASLt 초기화 단계에서 실패했습니다. 재설치·시험 시작 시 오래된 기술 준비 마커를 지웁니다.
+
+`bootstrap_fasth3.py`는 고정 revision과 파일 SHA256을 검증하지만 **추론은 하지 않습니다.** `smoke-fasth3.py`는 512×288·124프레임의 짧은 네이티브 A/V를 실제 생성하고 FFprobe의 영상·음성 트랙, 전체 디코딩, 모델 revision과 실효 음성 RMS를 확인한 경우에만 `fasth3-tested.json`을 기록합니다. 모델이 스스로 말하는 시험이며 배우 목소리 복제 정확도를 검증하는 시험은 아닙니다.
 
 생성된 `.runtime/smoke-fasth3/trial.mp4`를 직접 재생해서 무음·대사 누락·화자·얼굴·입 모양을 확인하세요. readiness는 **기술적 실행 가능**, 품질 검수는 별도 pending입니다. 이후 UI의 영상 경로에서 **FastH3**를 명시적으로 선택합니다. `auto`는 준비 상태와 장면에 따라 경로를 정하므로 실제 작업의 모델 기록을 확인하세요.
 
